@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Five Desks</title>
+<meta name="claude:search" content="An unofficial fan-made study website with five AI helpers: Ichika, Nino, Miku, Yotsuba and Itsuki from The Quintessential Quintuplets. Chat with one, or start a voice study call and hear her answer out loud. A topic can also become a lesson, quiz, flashcards or notes.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <span class="brand">Five Desks</span>
+  <button id="gear" class="icon-btn" type="button" aria-label="Settings" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+</header>
+<main>
+  <h1>What are we studying today?</h1>
+  <p class="sub">Pick a sister, then ask a question or give her a call.</p>
+  <div class="seg" id="cast" role="group" aria-label="Choose a sister"></div>
+
+  <section class="card" id="profile">
+    <button id="spot" class="face" type="button"></button>
+    <input type="file" id="file" accept="image/*" hidden>
+    <div class="pinfo">
+      <div class="pname" id="name"></div>
+      <p class="about" id="about"></p>
+      <div class="traits" id="traits"></div>
+      <div class="pbtns">
+        <button id="callBtn" class="btn-primary" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3c.6 0 1.1.4 1.2 1l.8 3.6c.1.4 0 .8-.3 1.1L7 10.4a14 14 0 0 0 6.6 6.6l1.7-1.7c.3-.3.7-.4 1.1-.3l3.6.8c.6.1 1 .6 1 1.2v3c0 .6-.5 1.1-1.1 1.1C10.6 21.1 2.9 13.4 2.9 4.1 2.9 3.5 3.4 3 4 3z"/></svg><span id="callLabel">Call</span></button>
+        <button id="removeFace" class="btn-quiet" type="button" hidden>Remove picture</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="crop" class="card crop" hidden>
+    <canvas id="preview" width="512" height="512" aria-label="Preview of the face crop"></canvas>
+    <label>Zoom <input type="range" id="zoom" min="1" max="8" step="0.05" value="1"></label>
+    <label>Left and right <input type="range" id="px" min="0" max="1" step="0.005" value="0.5"></label>
+    <label>Up and down <input type="range" id="py" min="0" max="1" step="0.005" value="0.3"></label>
+    <div class="row mid"><button class="btn-primary" id="saveFace" type="button">Save face</button><button id="cancelFace" type="button">Cancel</button></div>
+  </div>
+  <p class="note">Use a picture you drew or have permission to use. It stays on this device.</p>
+
+  <div id="log" aria-live="polite"></div>
+
+  <div class="card composer">
+    <textarea id="q" rows="2" aria-label="Your question or topic"></textarea>
+    <div class="composer-bar">
+      <div class="seg" id="modes" role="group" aria-label="Mode"><button data-mode="study" type="button">Study</button><button data-mode="research" type="button">Research</button><button data-mode="code" type="button">Code</button></div>
+      <span class="grow"></span>
+      <button id="stop" type="button" aria-label="Stop" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/></svg></button>
+      <button id="send" class="send" type="button" aria-label="Ask"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+    </div>
+  </div>
+  <div id="status" role="status"></div>
+  <p class="hint" id="hint"></p>
+
+  <div id="tools" class="tools" role="group" aria-label="Study tools">
+    <button data-tool="lesson" type="button"><b>Lesson</b><small>Plays step by step</small></button>
+    <button data-tool="quiz" type="button"><b>Quiz me</b><small>5 questions and a score</small></button>
+    <button data-tool="cards" type="button"><b>Flashcards</b><small>8 cards that flip</small></button>
+    <button data-tool="notes" type="button"><b>Notes</b><small>A short summary to copy</small></button>
+  </div>
+  <section class="card study" id="study" aria-label="Study space">
+    <div class="stats">
+      <div class="stat"><b id="sLevel">Level 1</b><small id="sXp">0 XP</small><div class="xpbar"><i id="sBar"></i></div></div>
+      <div class="stat"><b id="sStreak">0-day streak</b></div>
+      <div class="stat"><b id="sFocus">0 min focused</b></div>
+    </div>
+    <div class="focusbox">
+      <div class="ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="54"/><circle id="tRing" class="arc" cx="60" cy="60" r="54"/></svg>
+        <div class="ringtxt"><small id="tPhase">Focus</small><b id="tTime">25:00</b></div>
+      </div>
+      <div class="row mid">
+        <button id="tGo" class="btn-primary" type="button">Start</button>
+        <button id="tSkip" type="button">Skip</button>
+        <button id="tReset" type="button">Reset</button>
+      </div>
+    </div>
+    <div class="kv">
+      <label for="noise">Focus sounds</label>
+      <select id="noise"><option value="off">Off</option><option value="brown">Brown noise</option><option value="white">White noise</option><option value="rain">Rain</option></select>
+      <input type="range" id="noiseVol" min="0" max="1" step="0.05" aria-label="Volume">
+    </div>
+    <div class="kv">
+      <label for="examDate">Exam date</label>
+      <input type="date" id="examDate">
+      <output id="examOut" for="examDate"></output>
+    </div>
+    <div class="row mid actions">
+      <button id="shelfBtn" type="button">Shelf (0)</button>
+      <button id="exportChat" type="button">Export chat</button>
+      <button id="palBtn" type="button">Commands</button>
+    </div>
+  </section>
+  <div class="center"><button id="clear" type="button">New chat</button></div>
+  <p class="foot">Unofficial fan project, not affiliated with or endorsed by the creators or publishers of The Quintessential Quintuplets. AI answers can be wrong, so check important ones.</p>
+</main>
+
+<dialog id="settings" aria-labelledby="setTitle">
+  <div class="sheet-head">
+    <button id="setDone" class="text-btn" type="button">Done</button>
+    <h2 id="setTitle">Settings</h2>
+    <span style="min-width:60px" aria-hidden="true"></span>
+  </div>
+  <div class="sheet-body">
+    <p class="sec">Study</p>
+    <div class="group">
+      <div class="item"><label for="thinking">Thinking level</label><select id="thinking"><option value="default">Standard</option><option value="complex">Stronger</option></select></div>
+      <div class="item"><label for="answerLang">Answer language</label><select id="answerLang"></select></div>
+      <div class="item"><span id="ideasLbl">Starter ideas</span><button class="switch" id="ideasSw" type="button" role="switch" aria-checked="true" aria-labelledby="ideasLbl"></button></div>
+      <div class="item"><span id="speakLbl">Read answers aloud</span><button class="switch" id="speakSw" type="button" role="switch" aria-checked="false" aria-labelledby="speakLbl"></button></div>
+    </div>
+    <p class="foot-note">Stronger answers are slower and use more of your Claude limit. Read aloud uses your device’s voices.</p>
+
+    <p class="sec">AI service</p>
+    <div class="group">
+      <div class="item stack"><label for="apiUrl">Address (ends in /v1)</label><input id="apiUrl" type="url" placeholder="https://provider.example/v1" autocomplete="off"></div>
+      <div class="item stack"><label for="apiKey">API key</label><input id="apiKey" type="password" autocomplete="off"></div>
+      <div class="item stack"><label for="apiModel">Model name</label><input id="apiModel" type="text" autocomplete="off"></div>
+    </div>
+    <p class="foot-note">Your key stays on this device and is sent only to the address above.</p>
+
+    <p class="sec">Appearance</p>
+    <div class="group">
+      <div class="item"><label for="uiLang">Website language</label><select id="uiLang"></select></div>
+      <div class="item"><span>Theme</span><div class="seg static" role="group" aria-label="Theme"><button type="button" data-theme-set="auto">Auto</button><button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="dark">Dark</button></div></div>
+      <div class="item"><span>Text size</span><div class="seg static" role="group" aria-label="Text size"><button type="button" data-text-set="standard">Standard</button><button type="button" data-text-set="large">Large</button></div></div>
+      <div class="item"><label for="motion">Motion</label><select id="motion"><option value="system">Match system</option><option value="reduce">Reduce</option><option value="full">Full</option></select></div>
+    </div>
+
+    <p class="sec">Voices</p>
+    <div class="group" id="voiceRows"></div>
+    <div class="group">
+      <div class="item stack"><label for="speed">Speaking speed <output id="speedOut" class="val"></output></label><input type="range" id="speed" min="0.7" max="1.3" step="0.05"></div>
+      <div class="item stack"><label for="pitch">Pitch <output id="pitchOut" class="val"></output></label><input type="range" id="pitch" min="-0.3" max="0.3" step="0.05"></div>
+    </div>
+    <p class="foot-note" id="voiceNote">Voices come from your device. You can pick any voice for each sister.</p>
+
+    <p class="sec">Data</p>
+    <div class="group">
+      <div class="item"><span>Stored on this device</span><span class="val" id="storage"></span></div>
+      <button class="linkish" id="clearOne" type="button"></button>
+      <button class="linkish danger" id="clearAll" type="button">Delete all chats</button>
+      <button class="linkish danger" id="clearFaces" type="button">Remove all pictures</button>
+    </div>
+
+    <p class="sec">About</p>
+    <div class="group">
+      <div class="item"><span>Version</span><span class="val">3.0</span></div>
+      <button class="linkish danger" id="resetPrefs" type="button">Reset settings</button>
+    </div>
+    <p class="foot-note">Unofficial fan project, not affiliated with or endorsed by the creators or publishers of The Quintessential Quintuplets. AI answers can be wrong, so check important ones.</p>
+  </div>
+</dialog>
+
+<dialog id="call" aria-label="Study call">
+<div class="callin">
+  <div class="callhead">
+    <div class="cwho"><b id="callWho"></b><span id="callTime"></span></div>
+    <button id="transBtn" type="button" aria-pressed="false">Transcript</button>
+  </div>
+  <div class="callmeta"><span id="callStatus" role="status"></span><label>Language <select id="lang"></select></label></div>
+  <div class="panel">
+    <span id="panelName"></span>
+    <div id="captions" aria-live="polite" hidden></div>
+    <div id="callFace" aria-hidden="true"></div>
+  </div>
+  <p id="subtitle" aria-live="polite"></p>
+  <div id="callIdeas"></div>
+  <div class="ctl">
+    <button id="kbd" class="round" type="button" aria-label="Type instead" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
+    <button id="mic" type="button" aria-label="Talk" aria-pressed="false"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button id="end" class="round" type="button" aria-label="End call"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path transform="rotate(135 12 12)" d="M7 3c.6 0 1.1.4 1.2 1l.8 3.6c.1.4 0 .8-.3 1.1L7 10.4a14 14 0 0 0 6.6 6.6l1.7-1.7c.3-.3.7-.4 1.1-.3l3.6.8c.6.1 1 .6 1 1.2v3c0 .6-.5 1.1-1.1 1.1C10.6 21.1 2.9 13.4 2.9 4.1 2.9 3.5 3.4 3 4 3z"/></svg></button>
+  </div>
+  <p id="micNote"></p>
+  <form id="callForm" hidden><input id="callText" autocomplete="off" placeholder="Type to her" aria-label="Type to her"><button type="submit" aria-label="Send">↑</button></form>
+</div>
+</dialog>
+
+<dialog id="shelf" aria-labelledby="shelfTitle">
+  <div class="sheet-head">
+    <span style="min-width:60px" aria-hidden="true"></span>
+    <h2 id="shelfTitle">Shelf</h2>
+    <button id="shelfDone" class="text-btn" type="button">Done</button>
+  </div>
+  <div class="sheet-body">
+    <div id="shelfList"></div>
+    <div class="center"><button id="shelfExport" type="button">Export shelf</button></div>
+  </div>
+</dialog>
+
+<dialog id="palette" aria-label="Commands">
+  <div class="palin">
+    <input id="palQ" autocomplete="off" placeholder="Type a command" aria-label="Type a command">
+    <div id="palList" role="listbox"></div>
+  </div>
+</dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<canvas id="confetti" hidden aria-hidden="true"></canvas>
+
+<script src="app1.js"></script>
+<script src="app2.js"></script>
+<script src="app3.js"></script>
+<script src="app4.js"></script>
+
+</body>
+</html>
